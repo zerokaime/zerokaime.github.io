@@ -81,6 +81,10 @@
   .say.kare .who{color:#1F5A3A}
   html.inv .say.kare{background:#14301F;border-left-color:#8FD1A6}
   html.inv .say.kare .who{color:#BFE3CC}
+  .say.toori{background:#E4F2E6;border-left-color:#2E7D4F}
+  .say.toori .who{color:#1F5A3A}
+  html.inv .say.toori{background:#14301F;border-left-color:#8FD1A6}
+  html.inv .say.toori .who{color:#BFE3CC}
   .qlabel{font-size:.95rem;color:var(--blue-deep);letter-spacing:.15em;margin:28px 2px 10px}
   button.choice{
     display:block;width:100%;text-align:left;
@@ -273,7 +277,7 @@
     </div>
   </header>
   <main id="stage" aria-live="polite"></main>
-  <footer><span id="verstamp">0回目 v0.144</span> ｜ 場面1「歩道で」・場面2「会場の受付・案内」（第一部・第二部）・場面3「職場」<br>あなたの選択は、どこにも送信されません。<br>作者・出どころ・くわしい説明は <a href="https://github.com/zerokaime/zerokaime.github.io#readme" target="_blank" rel="noopener" style="color:var(--blue-deep);text-decoration:underline;text-underline-offset:3px">README（GitHub）</a> に。作り方の経緯と補足は <a href="https://double-techou.hatenablog.com/entry/zerokaime" target="_blank" rel="noopener" style="color:var(--blue-deep);text-decoration:underline;text-underline-offset:3px">ブログの記事</a> に。</footer>
+  <footer><span id="verstamp">0回目 v0.146</span> ｜ 場面1「歩道で」・場面2「会場の受付・案内」（第一部・第二部）・場面3「職場」<br>あなたの選択は、どこにも送信されません。<br>作者・出どころ・くわしい説明は <a href="https://github.com/zerokaime/zerokaime.github.io#readme" target="_blank" rel="noopener" style="color:var(--blue-deep);text-decoration:underline;text-underline-offset:3px">README（GitHub）</a> に。作り方の経緯と補足は <a href="https://double-techou.hatenablog.com/entry/zerokaime" target="_blank" rel="noopener" style="color:var(--blue-deep);text-decoration:underline;text-underline-offset:3px">ブログの記事</a> に。</footer>
 </div>
 
 <script>
@@ -296,7 +300,8 @@ function newRun(){
   S = {
     item: ITEMS[Math.floor(Math.random()*ITEMS.length)],
     world: null,
-    lost: false
+    lost: false,
+    second: false
   };
 }
 
@@ -322,6 +327,7 @@ function decideWorld(){
   else { world = b1World(Math.random(), null); if(world === lastWorld) world = b1World(Math.random(), lastWorld); }
   lastWorld = world; S.world = world;
   S.lost = (approachCount <= 5) ? true : (Math.random() < 0.5);
+  S.second = (world === "dansa") && (Math.random() >= 0.5);
 }
 
 const stage = document.getElementById("stage");
@@ -797,6 +803,33 @@ V.accept = (variant) => {
 `;};
 
 function dansaAssist(intro){
+  if(S.second){
+    return `
+  ${intro}
+  ${say("すいません、この段差なんですが、前の小さい車輪を、すこし浮かせていただけますか。")}
+  <div class="card">
+    <p class="narr">言われたとおり、前輪を持ち上げようとする。……一回目は、うまく浮かない。</p>
+    <p class="narr"><b>すると通りかかった人が、その状況を見て近づいてきた。</b></p>
+  </div>
+  <div class="say toori"><div class="who">通りかかった人</div><div class="line">どうしたらいいですか？</div></div>
+  ${say("あっ、ありがとうございます。ここを持ち上げていただけますか？")}
+  <div class="say toori"><div class="who">通りかかった人</div><div class="line">ここ？ここね、はい。</div></div>
+  ${SPL}
+  <div class="card">
+    <p class="narr">あなたは車椅子のうしろ側を、通りかかった人は前方を持つことになった。三人で声を合わせる。「せーのっ！」</p>
+    <p class="narr">車椅子が持ち上がり、段差を越えた。</p>
+  </div>
+  <div class="say toori"><div class="who">通りかかった人</div><div class="line">あとは大丈夫ですか？</div></div>
+  ${say("はい！お二人とも本当にありがとうございました！")}
+  ${learn("一回でうまくいかなくて、ふつう", `
+    <p>段差の介助は、やる側もけっこう大変な作業です。<b>一回で成功しないことのほうが多い</b>——だから、失敗はあなたのせいではありません。彼のほうも、それを知っています。</p>
+    <p>そして、やり方は<b>本人がいちばん知っている</b>。うしろから前輪を浮かせるのか、前方から車椅子をつかんで斜め上に引っ張り込むのか。<b>聞けば、指示が来ます。方法を知らないことは、声をかけない理由になりません。</b></p>
+  `)}
+  ${learn("関わりが関わりを呼ぶ", `
+    <p>あなた一人で解決する義務はありません。他の人に助力を頼むこともできますし、こうして自然と二人目の方が入って下さることも多いです。ここで重要なのは、うまくできたかどうかではありません。<b>あなたの最初の関わりこそが、その後の解決への流れを作った</b>という事実です。</p>
+  `)}
+  <button class="next" onclick="go('debrief')">つづける</button>`;
+  }
   return `
   ${intro}
   ${say("すいません、この段差なんですが、前の小さい車輪を、すこし浮かせていただけますか。")}
@@ -1414,7 +1447,7 @@ function pick1(c){
 function pick2(variant){ render(V.accept(variant)); }
 
 function pickPhone(c){ render(V.resPhone(c)); }
-function pickDansa(c){ render(V.resDansa(c)); }
+function pickDansa(c){ if(c === "push") S.second = false; render(V.resDansa(c)); }
 function pickDoor(c){ render(V.resDoor(c)); }
 function pickTaka(c){ render(V.resTaka(c)); }
 
@@ -2408,6 +2441,12 @@ function kenshuCorpus(){
         else if(w[1] === "taka") pickTaka(c);
         else pickPhone(c);
         kenshuHarvest(seen, out);
+      }
+      if(w[1] === "dansa"){
+        for(const c of ["eye","open"]){
+          Math.random = rig; approachCount = b1Pre(w[1]); lastWorld = null;
+          start(); goNear(); S.second = true; pickDansa(c); kenshuHarvest(seen, out);
+        }
       }
       if(w[1] === "drop"){
         for(const v of ["open","direct","vague"]){
